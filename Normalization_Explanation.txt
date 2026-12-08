@@ -1,3 +1,0 @@
-1NF (First Normal Form): Amader shob table e atomic values ache. Kono cell e ekadhik value nei. Protek table er primary key (ID) ache.
-2NF (Second Normal Form): Amader table gulo 1NF e ache ar shob non-key column shudhu primary key er upor depend kore. Example: bookings table e booking_date shudhu booking_id er upor depend kore.
-3NF (Third Normal Form): Kono transitive dependency nei. Example: pets table e owner er nam ar phone nei, shudhu owner_id (Foreign Key) ache. Owner er details users table e ache. Eta data redundancy kom kore.
