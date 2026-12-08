@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Tails & Whiskers</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: #f0f4f8; color: #334155; display: flex; height: 100vh; overflow: hidden; }
+        .sidebar { width: 280px; background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); color: white; padding: 30px 20px; display: flex; flex-direction: column; box-shadow: 4px 0 10px rgba(0,0,0,0.1); z-index: 10; }
+        .sidebar h2 { text-align: center; color: #fbbf24; font-size: 24px; margin-bottom: 40px; line-height: 1.2; font-weight: 700; letter-spacing: 1px;}
+        .sidebar a { display: flex; align-items: center; color: #94a3b8; text-decoration: none; padding: 15px 20px; border-radius: 12px; margin-bottom: 10px; transition: all 0.3s ease; font-weight: 500; font-size: 15px; background: #0ea5e9; color: white; box-shadow: 0 4px 15px rgba(14, 165, 233, 0.4); margin-top: 10px; }
+        .main-content { flex: 1; padding: 40px; overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        .header h1 { color: #0f172a; font-size: 28px; font-weight: 600; }
+        .card { background: white; padding: 30px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.04); margin-bottom: 30px; border: 1px solid #f1f5f9; }
+        .card h3 { margin-bottom: 25px; color: #1e293b; font-weight: 600; font-size: 18px; border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .info-item { background: #f8fafc; padding: 15px; border-radius: 10px; border: 1px solid #e2e8f0; }
+        .info-item label { display: block; font-size: 12px; color: #64748b; font-weight: 600; text-transform: uppercase; margin-bottom: 5px; }
+        .info-item span { font-size: 16px; font-weight: 600; color: #0f172a; }
+        table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+        th { color: #64748b; font-weight: 600; font-size: 13px; text-transform: uppercase; padding: 10px 15px; text-align: left; }
+        td { background: #f8fafc; padding: 16px 15px; font-size: 15px; font-weight: 500; }
+        tr td:first-child { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
+        tr td:last-child { border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
+        .badge { padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .badge-dog { background: #dcfce7; color: #166534; }
+        .badge-cat { background: #fef9c3; color: #854d0e; }
+        .badge-pending { background: #fee2e2; color: #991b1b; }
+        .badge-completed { background: #dcfce7; color: #166534; }
+    </style>
+</head>
+<body>
+
+    <script>
+        const role = localStorage.getItem('userRole');
+        const currentUserId = localStorage.getItem('userId'); 
+        if(!role || !currentUserId) {
+            window.location.href = 'login.html';
+        }
+    </script>
+
+    <div class="sidebar">
+        <h2>🐾 Tails & Whiskers<br><span style="font-size:14px; color:#94a3b8;" id="sidebarRole">Portal</span></h2>
+        <a href="javascript:void(0)" onclick="logout()" style="background: #ef4444; box-shadow: none; margin-top: 20px;">Logout</a>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>My Profile</h1>
+        </div>
+
+        <!-- Personal Info -->
+        <div class="card">
+            <h3>👤 Personal Information</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <label>Full Name</label>
+                    <span id="profileName">-</span>
+                </div>
+                <div class="info-item">
+                    <label>Email</label>
+                    <span id="profileEmail">-</span>
+                </div>
+                <div class="info-item">
+                    <label>Phone</label>
+                    <span id="profilePhone">-</span>
+                </div>
+                <div class="info-item">
+                    <label>Account Status</label>
+                    <span id="profileStatus" style="color: #10b981;">Active</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Pets -->
+        <div class="card">
+            <h3>🐾 My Pets</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Pet Name</th>
+                        <th>Species</th>
+                        <th>Registration Date</th>
+                    </tr>
+                </thead>
+                <tbody id="petsTableBody">
+                    <tr><td colspan="3" style="text-align: center;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Booking History -->
+        <div class="card">
+            <h3>📅 Booking History</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Services</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="bookingsTableBody">
+                    <tr><td colspan="3" style="text-align: center;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'api.php';
+
+        if(role === 'admin') document.getElementById('sidebarRole').innerText = 'Admin Portal';
+        else document.getElementById('sidebarRole').innerText = 'Customer Portal';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProfileData();
+        });
+
+        function logout() {
+            localStorage.clear(); 
+            window.location.href = 'login.html';
+        }
+
+        function loadProfileData() {
+            fetch(`${API_URL}?action=get_user_history&user_id=${currentUserId}`)
+            .then(res => res.json())
+            .then(data => {
+                // Personal Info (Error handling add kora hoyeche)
+                if(data.user_info) {
+                    document.getElementById('profileName').innerText = data.user_info.full_name;
+                    document.getElementById('profileEmail').innerText = data.user_info.email;
+                    document.getElementById('profilePhone').innerText = data.user_info.phone;
+                }
+
+                // Pets
+                const petsTbody = document.getElementById('petsTableBody');
+                petsTbody.innerHTML = '';
+                if(!data.pets || data.pets.length === 0) {
+                    petsTbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#94a3b8;">No pets added yet.</td></tr>';
+                } else {
+                    data.pets.forEach(pet => {
+                        let badgeClass = pet.species === 'Cat' ? 'badge-cat' : 'badge-dog';
+                        petsTbody.innerHTML += `
+                            <tr>
+                                <td style="font-weight: 700; color: #0f172a;">${pet.pet_name}</td>
+                                <td><span class="badge ${badgeClass}">${pet.species}</span></td>
+                                <td>${pet.registration_date || 'N/A'}</td>
+                            </tr>
+                        `;
+                    });
+                }
+
+                // Bookings
+                const bookTbody = document.getElementById('bookingsTableBody');
+                bookTbody.innerHTML = '';
+                if(!data.bookings || data.bookings.length === 0) {
+                    bookTbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#94a3b8;">No bookings made yet.</td></tr>';
+                } else {
+                    data.bookings.forEach(b => {
+                        let statusClass = b.status === 'Pending' ? 'badge-pending' : 'badge-completed';
+                        bookTbody.innerHTML += `
+                            <tr>
+                                <td>${b.booking_date}</td>
+                                <td style="font-weight: 600;">${b.services || 'N/A'}</td>
+                                <td><span class="badge ${statusClass}">${b.status}</span></td>
+                            </tr>
+                        `;
+                    });
+                }
+            })
+            .catch(err => {
+                console.error("Error loading profile:", err);
+                // Error hole UI te msg dekhao
+                document.getElementById('petsTableBody').innerHTML = '<tr><td colspan="3" style="text-align:center; color:red;">Error loading data. Check API.</td></tr>';
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Reports & Analytics</title>
+    <style>
+        body { font-family: Arial; padding: 40px; background: #f0f4f8; }
+        .card { background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);}
+        table { width: 100%; border-collapse: collapse; margin-top: 10px;}
+        th, td { padding: 10px; border: 1px solid #ddd; text-align: left; }
+        th { background-color: #0ea5e9; color: white; }
+    </style>
+</head>
+<body>
+    <h2>📊 Advanced Reports</h2>
+    
+    <div class="card">
+        <h3>Top Revenue Services (GROUP BY & HAVING)</h3>
+        <table id="revenueTable">
+            <tr><th>Service</th><th>Total Revenue</th></tr>
+        </table>
+    </div>
+
+    <script>
+        // Ei report gulo load korar jonno amra api.php e notun action banabo
+        fetch('api.php?action=top_services')
+            .then(res => res.json())
+            .then(data => {
+                const table = document.getElementById('revenueTable');
+                data.forEach(row => {
+                    table.innerHTML += `<tr><td>${row.service_name}</td><td>৳${row.Total_Revenue}</td></tr>`;
+                });
+            });
+    </script>
+</body>
+</html>

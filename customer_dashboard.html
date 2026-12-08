@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard | Tails & Whiskers</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: #f0f4f8; color: #334155; display: flex; height: 100vh; overflow: hidden; }
+        .sidebar { width: 280px; background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); color: white; padding: 30px 20px; display: flex; flex-direction: column; box-shadow: 4px 0 10px rgba(0,0,0,0.1); z-index: 10; }
+        .sidebar h2 { text-align: center; color: #fbbf24; font-size: 24px; margin-bottom: 40px; line-height: 1.2; font-weight: 700; letter-spacing: 1px;}
+        .sidebar a { display: flex; align-items: center; color: #94a3b8; text-decoration: none; padding: 15px 20px; border-radius: 12px; margin-bottom: 10px; transition: all 0.3s ease; font-weight: 500; font-size: 15px; background: #0ea5e9; color: white; box-shadow: 0 4px 15px rgba(14, 165, 233, 0.4); margin-top: 10px; }
+        .main-content { flex: 1; padding: 40px; overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        .header h1 { color: #0f172a; font-size: 28px; font-weight: 600; }
+        .card { background: white; padding: 30px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.04); margin-bottom: 30px; border: 1px solid #f1f5f9; }
+        .card h3 { margin-bottom: 25px; color: #1e293b; font-weight: 600; font-size: 18px; border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; color: #64748b; font-size: 14px;}
+        .form-group input, .form-group select { width: 100%; padding: 14px 16px; border: 2px solid #e2e8f0; border-radius: 10px; outline: none; background: #f8fafc; }
+        .btn { background: #0ea5e9; color: white; border: none; padding: 14px 24px; border-radius: 10px; cursor: pointer; font-weight: 600; width: 100%; }
+        .btn:hover { background: #0284c7; }
+        .service-item { display: flex; align-items: center; justify-content: space-between; padding: 15px; margin-bottom: 10px; background: #ffffff; border: 2px solid #e2e8f0; border-radius: 10px; cursor: pointer; transition: all 0.2s ease; }
+        .service-item:hover { border-color: #0ea5e9; background: #f0f9ff; }
+        .service-item input[type="checkbox"] { width: 20px; height: 20px; cursor: pointer; accent-color: #0ea5e9; }
+        .service-name { font-weight: 500; color: #1e293b; flex: 1; margin-left: 15px; }
+        .service-price { font-weight: 600; color: #0ea5e9; }
+    </style>
+</head>
+<body>
+
+    <script>
+        const role = localStorage.getItem('userRole');
+        const currentUserId = localStorage.getItem('userId'); 
+        if(role !== 'customer' && role !== 'admin') {
+            alert("Access Denied! Please login.");
+            window.location.href = 'login.html';
+        }
+        if(!currentUserId) {
+            window.location.href = 'login.html'; 
+        }
+    </script>
+
+    <div class="sidebar">
+        <h2>🐾 Tails & Whiskers<br><span style="font-size:14px; color:#94a3b8;">Customer Portal</span></h2>
+        <a href="profile.html" style="background: #10b981; box-shadow: none; margin-top: 20px;">👤 My Profile</a>
+        <a href="javascript:void(0)" onclick="logout()" style="background: #ef4444; box-shadow: none;">Logout</a>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>Welcome, <span id="welcomeName">Customer</span>!</h1>
+        </div>
+
+        <div class="card">
+            <h3>➕ Add Your Pet</h3>
+            <div class="form-group">
+                <label>Pet Name</label>
+                <input type="text" id="petName" placeholder="e.g. Tommy">
+            </div>
+            <div class="form-group">
+                <label>Species</label>
+                <select id="petSpecies">
+                    <option value="Dog">Dog</option>
+                    <option value="Cat">Cat</option>
+                    <option value="Bird">Bird</option>
+                </select>
+            </div>
+            
+            <div id="capacityStatus" style="margin-bottom: 20px; padding: 12px; border-radius: 8px; font-weight: 600; text-align: center; background: #f1f5f9; color: #64748b;">
+                Checking capacity...
+            </div>
+
+            <button class="btn" onclick="addCustomerPet()">Add Pet</button>
+        </div>
+
+        <div class="card">
+            <h3>📅 Book a Service</h3>
+            <div class="form-group">
+                <label>Select Your Pet</label>
+                <select id="bookingPetId" onchange="handlePetChange()">
+                    <option value="">Loading pets...</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Select Services</label>
+                <div id="servicesContainer" style="max-height: 250px; overflow-y: auto; padding-right: 5px;">
+                    <p style="color: #94a3b8; text-align: center;">Select a pet to see services</p>
+                </div>
+            </div>
+            <div class="form-group" style="display: flex; justify-content: space-between; align-items: center; background: #e0f2fe; padding: 15px; border-radius: 10px; border: 1px solid #bae6fd; margin-top: 25px;">
+                <span style="font-weight: 600; color: #0284c7;">Total Amount:</span>
+                <span style="font-weight: 700; color: #0f172a; font-size: 20px;" id="totalPriceDisplay">৳0.00</span>
+            </div>
+            <div class="form-group" style="margin-top: 25px;">
+                <label>Booking Date</label>
+                <input type="date" id="bookingDate">
+            </div>
+            <button class="btn" onclick="bookService()">Confirm Booking</button>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('welcomeName').innerText = localStorage.getItem('userName') || 'Customer';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadPetsForDropdown();
+            checkCapacity(); 
+        });
+
+        function logout() {
+            localStorage.clear(); 
+            window.location.href = 'login.html';
+        }
+
+        function checkCapacity() {
+            fetch('api.php?action=check_capacity')
+            .then(res => res.json())
+            .then(data => {
+                const statusDiv = document.getElementById('capacityStatus');
+                if(data.status === 'space_available') {
+                    statusDiv.style.background = '#dcfce7';
+                    statusDiv.style.color = '#166534';
+                    statusDiv.innerText = `✅ Space Available! (${data.available_space} spots left out of ${data.max_capacity})`;
+                } else {
+                    statusDiv.style.background = '#fee2e2';
+                    statusDiv.style.color = '#991b1b';
+                    statusDiv.innerText = `🚫 Sorry, our center is FULL (${data.total_pets}/${data.max_capacity})`;
+                }
+            });
+        }
+
+        function addCustomerPet() {
+            const name = document.getElementById('petName').value;
+            const species = document.getElementById('petSpecies').value;
+
+            if(name === '') { alert("Enter pet name!"); return; }
+
+            fetch('api.php?action=add_pet', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: name, species: species, owner_id: currentUserId })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    alert("Pet Added!");
+                    document.getElementById('petName').value = '';
+                    loadPetsForDropdown();
+                    checkCapacity(); 
+                } else { alert(data.message); }
+            });
+        }
+
+        function loadPetsForDropdown() {
+            fetch(`api.php?action=get_my_pets&owner_id=${currentUserId}`)
+            .then(res => res.json())
+            .then(data => {
+                const dropdown = document.getElementById('bookingPetId');
+                dropdown.innerHTML = '<option value="">Select Pet</option>';
+                
+                if (data.length === 0) {
+                    dropdown.innerHTML = '<option value="">No pets found. Add a pet first.</option>';
+                    return;
+                }
+
+                data.forEach(pet => {
+                    // Data attribute hishebe species save koro
+                    dropdown.innerHTML += `<option value="${pet.id}" data-species="${pet.species}">${pet.name} (${pet.species})</option>`;
+                });
+            })
+            .catch(err => console.error("Error loading pets:", err));
+        }
+
+        // Pet change hole ei function call hobe
+        function handlePetChange() {
+            const dropdown = document.getElementById('bookingPetId');
+            const selectedOption = dropdown.options[dropdown.selectedIndex];
+            const species = selectedOption.getAttribute('data-species');
+            
+            // Service container khali koro, total reset koro
+            document.getElementById('servicesContainer').innerHTML = '<p style="color: #94a3b8; text-align: center;">Loading services...</p>';
+            document.getElementById('totalPriceDisplay').innerText = '৳0.00';
+            
+            if(species) {
+                loadServices(species); // Species onujayi service load
+            } else {
+                document.getElementById('servicesContainer').innerHTML = '<p style="color: #94a3b8; text-align: center;">Select a pet to see services</p>';
+            }
+        }
+
+        function loadServices(species) {
+            fetch(`api.php?action=get_services&species=${species}`)
+            .then(res => res.json())
+            .then(data => {
+                const container = document.getElementById('servicesContainer');
+                container.innerHTML = ''; 
+                
+                if(data.length === 0) {
+                    container.innerHTML = '<p style="color: #94a3b8; text-align: center;">No services available for this pet.</p>';
+                    return;
+                }
+
+                data.forEach(service => {
+                    container.innerHTML += `
+                        <label class="service-item">
+                            <input type="checkbox" class="service-checkbox" value="${service.id}" data-price="${service.price}" onchange="calculateTotal()">
+                            <span class="service-name">${service.name}</span>
+                            <span class="service-price">৳${service.price}</span>
+                        </label>
+                    `;
+                });
+            });
+        }
+
+        function calculateTotal() {
+            const checkboxes = document.querySelectorAll('.service-checkbox:checked');
+            let total = 0;
+            checkboxes.forEach(cb => {
+                total += parseFloat(cb.getAttribute('data-price'));
+            });
+            document.getElementById('totalPriceDisplay').innerText = '৳' + total.toFixed(2);
+        }
+
+        function bookService() {
+            const petId = document.getElementById('bookingPetId').value;
+            const bookingDate = document.getElementById('bookingDate').value;
+            const checkboxes = document.querySelectorAll('.service-checkbox:checked');
+            const selectedServices = Array.from(checkboxes).map(cb => cb.value);
+
+            if(!petId || selectedServices.length === 0 || !bookingDate) {
+                alert("Please select a Pet, at least one Service, and Date!"); 
+                return;
+            }
+
+            fetch('api.php?action=book_service', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    pet_id: petId, 
+                    service_ids: selectedServices, 
+                    booking_date: bookingDate, 
+                    owner_id: currentUserId 
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    alert("Booking Successful!");
+                    document.querySelectorAll('.service-checkbox').forEach(cb => cb.checked = false);
+                    calculateTotal();
+                } else { alert(data.message); }
+            });
+        }
+    </script>
+</body>
+</html>
